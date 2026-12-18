@@ -17,7 +17,7 @@ use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::thread;
 use std::time::Duration;
-use swanlab_sdk::{RunMode, init};
+use swanlab_sdk::{LogLevel, RunMode, init};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = env::args().skip(1);
@@ -52,6 +52,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut builder = init(project).mode(mode).job_type("train");
     if let Some(exp_name) = name {
         builder = builder.experiment_name(exp_name);
+    }
+    if let Some(run_json_path) = path.parent().map(|dir| dir.join("run.json"))
+        && let Ok(text) = std::fs::read_to_string(&run_json_path)
+        && let Ok(cfg) = serde_json::from_str::<Value>(&text)
+    {
+        builder = builder.config(cfg);
     }
     let run = builder.start()?;
     if let Some(url) = run.web_url() {
@@ -118,6 +124,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         run.log(step, scalars)?;
+        if count == 0 || (count + 1).is_multiple_of(50) {
+            let rew = row.get("reward").and_then(Value::as_f64).unwrap_or(0.0);
+            let loss = row.get("loss").and_then(Value::as_f64).unwrap_or(0.0);
+            let done = row.get("done_frac").and_then(Value::as_f64).unwrap_or(0.0);
+            let step_s = row.get("step_s").and_then(Value::as_f64).unwrap_or(0.0);
+            run.log_console(
+                LogLevel::Info,
+                step,
+                format!("upd {step} rew={rew:+.4} loss={loss:+.4} done={done:.3} ({step_s:.2}s)"),
+            )?;
+        }
         count += 1;
     }
 

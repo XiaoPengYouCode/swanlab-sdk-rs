@@ -39,70 +39,84 @@ const REFRESH_BUFFER_DAYS: i64 = 7;
 const COLUMN_CHUNK_SIZE: usize = 3000;
 const DEFAULT_MAX_RETRIES: usize = 3;
 
+fn null_as_default<'de, D, T>(deserializer: D) -> std::result::Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Default + Deserialize<'de>,
+{
+    Ok(Option::<T>::deserialize(deserializer)?.unwrap_or_default())
+}
+
 /// Authenticated user profile returned by SwanLab.
 #[derive(Clone, Debug, Deserialize)]
 pub struct AuthProfile {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub uid: i64,
+    #[serde(default, deserialize_with = "null_as_default")]
     pub username: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub name: String,
-    #[serde(rename = "createdAt", default)]
+    #[serde(rename = "createdAt", default, deserialize_with = "null_as_default")]
     pub created_at: String,
 }
 
 #[derive(Debug, Deserialize)]
 struct LoginResponse {
+    #[serde(default, deserialize_with = "null_as_default")]
     sid: String,
-    #[serde(rename = "expiredAt")]
+    #[serde(rename = "expiredAt", default, deserialize_with = "null_as_default")]
     expired_at: String,
-    #[serde(rename = "userInfo")]
+    #[serde(rename = "userInfo", default, deserialize_with = "null_as_default")]
     user_info: LoginUserInfo,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 struct LoginUserInfo {
+    #[serde(default, deserialize_with = "null_as_default")]
     username: String,
 }
 
 /// Project metadata returned by SwanLab.
 #[derive(Clone, Debug, Deserialize)]
 pub struct ProjectDto {
+    #[serde(default, deserialize_with = "null_as_default")]
     pub cuid: String,
+    #[serde(default, deserialize_with = "null_as_default")]
     pub name: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub path: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub visibility: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub version: i32,
-    #[serde(rename = "_count", default)]
+    #[serde(rename = "_count", default, deserialize_with = "null_as_default")]
     pub count: ProjectCountDto,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub group: ProjectGroupDto,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct ProjectCountDto {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub experiments: usize,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct ProjectGroupDto {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub username: String,
 }
 
 /// Experiment metadata returned by create-or-resume.
 #[derive(Clone, Debug, Deserialize)]
 pub struct ExperimentDto {
+    #[serde(default, deserialize_with = "null_as_default")]
     pub cuid: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub slug: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     pub name: String,
-    #[serde(rename = "createdAt", default)]
+    #[serde(rename = "createdAt", default, deserialize_with = "null_as_default")]
     pub created_at: String,
 }
 

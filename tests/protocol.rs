@@ -71,7 +71,8 @@ impl MockServer {
                     }
                     ("POST", "/api/project/alice/demo-proj/experiment") => (
                         201,
-                        r#"{"cuid":"exp_cuid_7","slug":"exp_cuid_7","name":"g1-run"}"#.to_owned(),
+                        r#"{"cuid":"exp_cuid_7","slug":null,"name":"g1-run","createdAt":null}"#
+                            .to_owned(),
                     ),
                     ("PUT", "/api/project/alice/demo-proj/runs/exp_cuid_7/profile") => {
                         (200, r#"{"ok":true}"#.to_owned())
