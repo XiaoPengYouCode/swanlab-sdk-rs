@@ -23,7 +23,7 @@ const CHANNEL_CAPACITY: usize = 4096;
 const DEFAULT_HTTP_TIMEOUT: Duration = Duration::from_secs(30);
 const DEFAULT_FLUSH_INTERVAL: Duration = Duration::from_secs(2);
 const DEFAULT_BATCH_SIZE: usize = 128;
-const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(30);
+const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(600);
 
 /// Builder for configuring and launching a SwanLab [`Run`].
 #[derive(Clone, Debug)]
